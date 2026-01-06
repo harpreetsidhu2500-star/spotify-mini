@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify Ultimate Mini</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#121212;
+  color:white;
+  padding-bottom:140px;
+}
+.header{
+  background:#1db954;
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+}
+.search{
+  padding:10px;
+}
+.search input{
+  width:100%;
+  padding:12px;
+  border-radius:25px;
+  border:none;
+  outline:none;
+}
+.song{
+  background:#181818;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.song img{
+  width:55px;
+  height:55px;
+  border-radius:6px;
+}
+.song.active{
+  border:2px solid #1db954;
+}
+.info{
+  flex:1;
+}
+.playBtn{
+  background:#1db954;
+  border:none;
+  padding:6px 12px;
+  border-radius:20px;
+  font-weight:bold;
+}
+.like{
+  font-size:22px;
+  cursor:pointer;
+}
+.player{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  background:#000;
+  padding:10px;
+}
+.now{
+  text-align:center;
+  font-size:14px;
+  margin-bottom:5px;
+}
+.controls{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+}
+.controls button{
+  background:#1db954;
+  border:none;
+  padding:8px 16px;
+  border-radius:20px;
+  font-weight:bold;
+}
+audio{
+  width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🎵 Spotify Ultimate</div>
+
+<div class="search">
+  <input type="text" id="search" placeholder="Search songs..." onkeyup="searchSong()">
+</div>
+
+<div id="songList"></div>
+
+<div class="player">
+  <div class="now" id="nowPlaying">Nothing Playing</div>
+  <audio id="player" controls></audio>
+  <div class="controls">
+    <button onclick="prev()">⏮</button>
+    <button onclick="toggle()">⏯</button>
+    <button onclick="next()">⏭</button>
+  </div>
+</div>
+
+<script>
+let songs = [
+ {name:"Song One", artist:"Artist A", img:"https://picsum.photos/200?1", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},
+ {name:"Song Two", artist:"Artist B", img:"https://picsum.photos/200?2", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"},
+ {name:"Chill Music", artist:"Artist C", img:"https://picsum.photos/200?3", url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"}
+];
+
+let current = 0;
+let player = document.getElementById("player");
+let liked = JSON.parse(localStorage.getItem("likedSongs")) || [];
+
+function loadSongs(){
+  let list = document.getElementById("songList");
+  list.innerHTML="";
+  songs.forEach((s,i)=>{
+    let heart = liked.includes(i) ? "❤️":"🤍";
+    list.innerHTML += `
+    <div class="song" data-name="${s.name.toLowerCase()}" id="song${i}">
+      <img src="${s.img}">
+      <div class="info">
+        <div>${s.name}</div>
+        <small>${s.artist}</small>
+      </div>
+      <button class="playBtn" onclick="playSong(${i})">▶</button>
+      <span class="like" onclick="like(${i},this)">${heart}</span>
+    </div>`;
+  });
+}
+loadSongs();
+
+function playSong(i){
+  current=i;
+  player.src=songs[i].url;
+  player.play();
+  document.getElementById("nowPlaying").innerText="Now Playing: "+songs[i].name;
+  document.querySelectorAll(".song").forEach(e=>e.classList.remove("active"));
+  document.getElementById("song"+i).classList.add("active");
+}
+
+function next(){ current=(current+1)%songs.length; playSong(current); }
+function prev(){ current=(current-1+songs.length)%songs.length; playSong(current); }
+function toggle(){ player.paused?player.play():player.pause(); }
+
+function like(i,el){
+  if(liked.includes(i)){
+    liked=liked.filter(x=>x!=i);
+    el.innerHTML="🤍";
+  }else{
+    liked.push(i);
+    el.innerHTML="❤️";
+  }
+  localStorage.setItem("likedSongs",JSON.stringify(liked));
+}
+
+function searchSong(){
+  let v=document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll(".song").forEach(s=>{
+    s.style.display=s.dataset.name.includes(v)?"flex":"none";
+  });
+}
+</script>
+
+</body>
+</html>
